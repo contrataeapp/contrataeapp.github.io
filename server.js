@@ -449,7 +449,19 @@ async function loadActiveProfessionalsForCategory(category) {
         addRows((rows || []).filter(row => slugifyText(row?.categories?.slug || row?.categories?.name) === desiredSlug));
     }
 
-    return Array.from(byUserId.values());
+    const professionals = Array.from(byUserId.values());
+    if (!professionals.length) return professionals;
+    const { data: ratings, error } = await supabase.from('reviews')
+        .select('professional_id,rating').eq('status', 'visible').in('professional_id', [...byUserId.keys()]);
+    for (const rating of ratings || []) {
+        const pro = byUserId.get(rating.professional_id);
+        if (!pro) continue;
+        pro.ratingCount = (pro.ratingCount || 0) + 1;
+        pro.ratingSum = (pro.ratingSum || 0) + Number(rating.rating);
+        pro.avaliacao = (pro.ratingSum / pro.ratingCount).toFixed(1);
+    }
+    if (error) professionals.forEach(pro => { pro.avaliacao = 'Avaliações indisponíveis'; });
+    return professionals;
 }
 
 
@@ -633,7 +645,7 @@ const sessionStore = new InMemorySessionStore({ ttlMs: 1000 * 60 * 60 * 24 * 7 }
 
 app.use(session({
     name: sessionCookieName,
-    secret: process.env.SESSION_SECRET || "contratae_secret_key_2026",
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
@@ -877,15 +889,21 @@ app.post('/api/profissional/contatos/:id/status', requireProfessional, async (re
     try {
         const id = String(req.params.id || '').trim();
         const allowed = ['accepted', 'declined', 'archived'];
-        const status = allowed.includes(String(req.body?.status || '').toLowerCase()) ? String(req.body.status).toLowerCase() : 'archived';
+        const status = String(req.body?.status || '').toLowerCase();
+        if (!isUuid(id) || !allowed.includes(status)) {
+            return res.status(400).json({ ok: false, message: 'Contato ou status inválido.' });
+        }
         const note = String(req.body?.note || '').slice(0, 500);
         try {
-            const { error } = await supabaseAdmin
+            const { data: updated, error } = await supabaseAdmin
                 .from('contact_leads')
                 .update({ status, professional_note: note || null, responded_at: new Date().toISOString() })
                 .eq('id', id)
-                .eq('professional_id', req.session.userId);
+                .eq('professional_id', req.session.userId)
+                .select('id')
+                .maybeSingle();
             if (error) throw error;
+            if (!updated) throw new Error('Nenhuma linha atualizada');
         } catch (directErr) {
             console.warn('Update direto em contact_leads falhou; tentando RPC update_contact_lead_status:', directErr.message || directErr);
             const { data: updated, error: rpcError } = await supabaseAdmin.rpc('update_contact_lead_status', {
@@ -996,9 +1014,9 @@ app.get('/admin/login', (req, res) => {
 app.post('/admin/login', (req, res) => {
     const { usuario, senha } = req.body;
     const adminUser = process.env.ADMIN_USER || 'admin';
-    const adminPass = process.env.ADMIN_PASS || '#Relaxsempre153143';
+    const adminPass = process.env.ADMIN_PASS;
 
-    if (usuario === adminUser && senha === adminPass) {
+    if (adminPass && usuario === adminUser && senha === adminPass) {
         req.session.regenerate((err) => {
             if (err) {
                 console.error('Erro ao regenerar sessão do admin:', err);
@@ -1347,7 +1365,7 @@ app.get("/api/banners", checkAdminAPI, async (req, res) => {
     } catch (err) { res.status(500).json({ erro: err.message }); }
 });
 
-app.post('/api/banners', upload.single('imagem'), async (req, res) => {
+app.post('/api/banners', checkAdminAPI, upload.single('imagem'), async (req, res) => {
   try {
     const {
       titulo,
@@ -1356,6 +1374,11 @@ app.post('/api/banners', upload.single('imagem'), async (req, res) => {
       ordem,
       ativo
     } = req.body;
+    const id = String(req.body.id || '').trim();
+    if (id && !isUuid(id)) return res.status(400).json({ error: 'Banner inválido.' });
+    if (link_destination && !/^https?:\/\//i.test(link_destination)) {
+      return res.status(400).json({ error: 'Informe um link que comece com https:// ou http://.' });
+    }
     let image_url = null;
     // upload imagem se existir
     if (req.file) {
@@ -1392,16 +1415,17 @@ app.post('/api/banners', upload.single('imagem'), async (req, res) => {
 
     const bannerData = {
       title: titulo,
-      image_url: image_url,
+      ...(image_url || !id ? { image_url } : {}),
       link_destination: link_destination || null,
       position: positionMap[posicao] || 'home',
       order: normalizedOrder,
       is_active: ativo === 'true' || ativo === true,
       edited_by: 'admin'
     };
-    const { error } = await supabase
-      .from('banners')
-      .insert(bannerData);
+    const banners = supabase.from('banners');
+    const mutation = id ? banners.update(bannerData).eq('id', id) : banners.insert(bannerData);
+    const { data: saved, error } = await mutation.select('id').maybeSingle();
+    if (!error && !saved) return res.status(404).json({ error: 'Banner não encontrado.' });
     if (error) {
       console.error('Erro ao salvar banner:', error);
       return res.status(500).json({ error: error.message });
@@ -1409,7 +1433,7 @@ app.post('/api/banners', upload.single('imagem'), async (req, res) => {
     res.json({
       success: true,
       sucesso: true,
-      message: 'Banner criado com sucesso'
+      message: id ? 'Banner atualizado com sucesso' : 'Banner criado com sucesso'
     });
   } catch (err) {
     console.error('Erro geral banner:', err);
@@ -2177,6 +2201,7 @@ app.get("/perfil/:id", async (req, res) => {
             supabase
                 .from('reviews')
                 .select('*')
+                .eq('status', 'visible')
                 .eq('professional_id', id)
                 .order('created_at', { ascending: false })
         ]);

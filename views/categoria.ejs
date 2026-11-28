@@ -32,14 +32,14 @@
                                 <h3><%= p.nome %></h3>
                                 <p class="profissao-tag"><%= p.profissao %></p>
                                 <div class="rating">
-                                    <i class="fas fa-star" style="color: gold;"></i> <%= p.avaliacao || '5.0' %>
+                                    <i class="fas fa-star" style="color: gold;"></i> <%= p.avaliacao || 'Sem avaliações' %>
                                 </div>
                                 <div class="card-actions">
                                     <a href="#" 
                                        class="button primary-button contact-professional" 
                                        data-professional-id="<%= p.id || p.user_id %>"
                                        data-profession="<%= p.profissao || categoriaNome || 'Profissional' %>">
-                                            <i class="fab fa-whatsapp"></i> Contatar
+                                            <i class="fab fa-whatsapp"></i> Contratar
                                     </a>
                                     <a href="/perfil/<%= p.id %>?categoria=<%= (typeof categoria !== 'undefined' && categoria && categoria.slug) || (typeof categoriaSlug !== 'undefined' && categoriaSlug) || (typeof currentPage !== 'undefined' && currentPage) || 'profissional' %>" class="button secondary-button">Ver Perfil</a>
                                 </div>

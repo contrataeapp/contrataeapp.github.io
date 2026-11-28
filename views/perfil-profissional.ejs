@@ -206,7 +206,7 @@
         <div class="perfil-header">
             <h1><%= profissional.nome || profissional.users?.full_name || 'Profissional Contrataê' %> - <%= profissional.profissao || profissional.categories?.name || 'Profissional' %></h1>
             <div class="perfil-meta">
-                <span class="rating"><i class="fas fa-star"></i> <%= (typeof reviews !== 'undefined' && reviews.length > 0) ? (reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length).toFixed(1) : '5.0' %></span>
+                <span class="rating"><i class="fas fa-star"></i> <%= (typeof reviews !== 'undefined' && reviews.length > 0) ? (reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length).toFixed(1) : 'Sem avaliações' %></span>
                 <span><i class="fas fa-map-marker-alt"></i> <%= profissional.city %>, <%= profissional.state %></span>
             </div>
             <% if (typeof previewMode !== 'undefined' && previewMode) { %><div style="text-align:center"><span class="preview-watermark"><i class="fas fa-lock"></i> Somente você está vendo este rascunho</span></div><% } %>
@@ -365,7 +365,7 @@
                         <i class="fab fa-whatsapp"></i> Contratar pelo WhatsApp
                     </button>
                     <% } %>
-                    <p class="security-note">Converse pelo fluxo do Contrataê para manter histórico, segurança e controle da contratação.</p>
+                    <p class="security-note">Ao tocar no botão, o Contrataê tenta registrar seu interesse. Depois, confira e envie a mensagem no WhatsApp. Combine preço, prazo e serviço diretamente com o profissional.</p>
                     <% const publicAddressParts = [profissional.address_street, profissional.address_number, profissional.address_neighborhood, profissional.city, profissional.state, profissional.cep].filter(Boolean); %>
                     <% if (profissional.show_full_address && publicAddressParts.length >= 3) { %>
                     <div class="profile-location-card">
@@ -542,7 +542,7 @@
                     setContactModal('Contato indisponível', data.message || 'Não foi possível liberar o contato agora.', '', 'info', {});
                     return;
                 }
-                setContactModal('Dica de Segurança', 'Para sua segurança, mantenha a conversa registrada até o término do serviço. Evite pagamentos antecipados sem garantias.', 'O profissional também será notificado dentro da plataforma.', 'whatsapp', data);
+                setContactModal('Dica de Segurança', 'Para sua segurança, mantenha a conversa registrada até o término do serviço. Evite pagamentos antecipados sem garantias.', data.history_registered ? 'Seu interesse foi registrado. Confira e envie a mensagem no WhatsApp.' : 'O registro do interesse está indisponível. Você ainda pode conversar pelo WhatsApp.', 'whatsapp', data);
             } catch (err) {
                 setContactModal('Erro de conexão', 'Não foi possível liberar o contato agora.', '', 'info', {});
             } finally {

@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!section) return;
 
         const slides = section.querySelectorAll('.carousel-item');
+        if (!slides.length) return;
         const dots = section.querySelectorAll('.dot');
         const nextBtn = section.querySelector('.next-btn');
         const prevBtn = section.querySelector('.prev-btn');
@@ -78,13 +79,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modal) modal.style.display = 'flex';
     }
 
-    function openContactModal(whatsappUrl) {
+    function openContactModal(whatsappUrl, historyRegistered) {
         targetLink = whatsappUrl || '';
         setModalTitle('Dica de Segurança');
         if (modalMsg) {
             modalMsg.textContent = 'Para sua segurança, mantenha a conversa registrada até o término do serviço. Evite pagamentos antecipados sem garantias.';
         }
-        if (modalLinkDest) modalLinkDest.textContent = 'O profissional também será notificado dentro da plataforma.';
+        if (modalLinkDest) modalLinkDest.textContent = historyRegistered ? 'Registramos seu interesse para o profissional. A conversa e a confirmação do serviço acontecem no WhatsApp.' : 'A conversa acontece no WhatsApp. O registro do interesse está indisponível no momento.';
         if (confirmBtn) confirmBtn.textContent = 'Entendi, ir para o WhatsApp';
         if (modal) modal.style.display = 'flex';
     }
@@ -119,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (modal) modal.style.display = 'flex';
                 return;
             }
-            openContactModal(data.whatsapp_url);
+            openContactModal(data.whatsapp_url, data.history_registered);
         } catch (err) {
             setModalTitle('Erro de conexão');
             if (modalMsg) modalMsg.textContent = 'Não foi possível liberar o contato agora.';

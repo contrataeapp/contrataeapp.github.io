@@ -207,3 +207,10 @@ body.light-mode .professional-card .card-header-img img,body.light-mode .profess
 body.light-mode .card-body h3{color:#20262f}
 body.light-mode .card-body .profissao-tag{color:#6a7481}
 body.light-mode .footer-carousel .carousel-container{background:#eef1f4;box-shadow:0 5px 15px rgba(0,0,0,.12)}
+
+.button.contact-professional,
+.button.contact-professional:hover,
+.button.contact-professional:focus-visible {
+    background-color: #25d366;
+    color: #102617;
+}

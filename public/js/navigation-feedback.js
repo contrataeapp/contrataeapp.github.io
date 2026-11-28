@@ -9,7 +9,7 @@
   function stop(){bar.classList.remove('active');bar.style.width='0';document.querySelectorAll('[data-original-loading-html]').forEach(el=>{el.innerHTML=el.dataset.originalLoadingHtml;delete el.dataset.originalLoadingHtml;el.style.pointerEvents='';el.removeAttribute('aria-busy')})}
   window.addEventListener('pageshow',stop); window.addEventListener('pagehide',()=>bar.classList.add('active'));
   document.addEventListener('click',function(e){
-    const a=e.target.closest('a[href]'); if(!a||a.getAttribute('aria-disabled')==='true'||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
+    const a=e.target.closest('a[href]'); if(!a||a.getAttribute('aria-disabled')==='true'||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download')||a.matches('.contact-professional, .trigger-modal'))return;
     let url; try{url=new URL(a.href,location.href)}catch(_){return} if(url.origin!==location.origin||url.hash&&url.pathname===location.pathname&&url.search===location.search)return;
     const label=a.dataset.loadingLabel||'Carregando...'; start(a,label);
   },true);
