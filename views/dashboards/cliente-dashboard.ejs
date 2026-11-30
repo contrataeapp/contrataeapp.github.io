@@ -107,7 +107,7 @@
         <!-- MAIN CONTENT -->
         <div class="main-content">
             <header>
-                <h1>Dashboard do Cliente</h1>
+                <div><h1>Dashboard do Cliente</h1><% if(typeof atendimentosAtivos !== 'undefined' && atendimentosAtivos){ %><a class="btn btn-primary" href="/cliente/caderno">Ver atendimentos e orçamentos</a><% } %></div>
                 <div class="user-info">
                     <span><%= fullName %></span>
                     <div class="avatar"><%= fullName.charAt(0).toUpperCase() %></div>
@@ -147,7 +147,6 @@
                                     <h4><%= profName %></h4>
                                     <p><strong><%= profCategory %></strong></p>
                                     <p><%= prof.description || 'Profissional disponível no Contrataê.' %></p>
-                                    <div class="stars">⭐ 5.0</div>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 10px; align-items: center;">

@@ -1704,6 +1704,12 @@ app.get("/api/admin/reports", checkAdminAPI, async (req, res) => {
 // ROTAS DOS USUÁRIOS E PÁGINAS PÚBLICAS
 // ============================================
 const dashboardRoutes = require("./routes/dashboards");
+app.locals.atendimentosAtivos = false;
+supabaseAdmin.rpc('resumo_atendimentos').then(({error}) => {
+    app.locals.atendimentosAtivos = !error;
+    console.info('Caderno de atendimentos:', error ? 'indisponível (' + error.code + ')' : 'disponível');
+}).catch(() => console.warn('Caderno de atendimentos: falha ao consultar banco.'));
+app.use(require('./routes/atendimentos')(supabaseAdmin));
 app.use("/", dashboardRoutes);
 
 app.get("/auth/login", (req, res) => res.render("auth/login", { erro: null, next: req.query.next || '' }));

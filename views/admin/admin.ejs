@@ -49,7 +49,7 @@
 
             <section class="admin-section active" id="dashboard">
                 <div class="section-header">
-                    <h2>Resumo do Sistema</h2>
+                    <h2>Resumo do Sistema</h2><% if(typeof atendimentosAtivos !== 'undefined' && atendimentosAtivos){ %><a href="/admin/atividade">Ver atividade e serviços</a><% } %>
                     
                     <div class="section-controls" style="width: auto;">
                         <select id="filtro-categoria-dash" class="filter-select" onchange="aplicarFiltroDash()">

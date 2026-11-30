@@ -311,6 +311,7 @@
                     <% }) %>
                 </div>
             </div>
+            <% if (typeof atendimentosAtivos !== 'undefined' && atendimentosAtivos) { %><div class="panel"><h2>Atendimentos e financeiro</h2><p class="small">Prepare orçamentos, acompanhe a agenda e consulte os valores dos serviços.</p><a class="btn btn-primary" href="/profissional/caderno">Abrir atendimentos</a></div><% } %>
             <div class="panel lead-panel" id="pendingLeadsPanel" style="display:none;">
                 <h2><i class="fas fa-bell"></i> Solicitações pendentes</h2>
                 <p class="small">Pedidos de contato aparecem aqui. Marque o resultado quando souber se o serviço foi combinado.</p>
@@ -1538,9 +1539,10 @@ function leadCardHtml(lead, compact=false){
   const [statusLabel,statusClass]=leadStatusMeta(lead.status);
   const pending=String(lead.status||'pending').toLowerCase()==='pending';
   const avatarHtml=avatar ? `<img class="lead-client-avatar" src="${avatar}" alt="Foto de ${name}" loading="lazy">` : `<div class="lead-client-avatar lead-client-fallback" aria-hidden="true">${escapeHtml(leadInitial(rawName))}</div>`;
+  const quoteLink = <%= typeof atendimentosAtivos !== 'undefined' && atendimentosAtivos ? 'true' : 'false' %> ? `<a class="btn btn-secondary" href="/profissional/caderno#f-${lead.id}">Orçamento e andamento</a>` : '';
   const details = compact ? '' : `<details class="lead-details"><summary>Ver detalhes</summary><div class="lead-detail-body"><span>${message}</span>${email?`<a href="mailto:${email}"><i class="fas fa-envelope"></i> ${email}</a>`:''}</div></details>`;
   const actions = pending ? `<div class="lead-actions"><button class="btn btn-primary" type="button" onclick="updateLeadStatus('${lead.id}','accepted')"><i class="fas fa-check"></i> Fechei o serviço</button><button class="btn btn-secondary" type="button" onclick="updateLeadStatus('${lead.id}','declined')"><i class="fas fa-times"></i> Não fechei</button><button class="btn btn-secondary" type="button" onclick="updateLeadStatus('${lead.id}','archived')">Arquivar</button></div>` : '';
-  return `<div class="lead-card ${pending?'new':''}" data-lead-id="${lead.id}"><div class="lead-card-top">${avatarHtml}<div class="lead-client-copy"><strong>${name}</strong><span>${category}${date?` · ${escapeHtml(date)}`:''}</span></div><span class="lead-status ${statusClass}">${statusLabel}</span></div>${details}${compact?'':actions}</div>`;
+  return `<div class="lead-card ${pending?'new':''}" data-lead-id="${lead.id}"><div class="lead-card-top">${avatarHtml}<div class="lead-client-copy"><strong>${name}</strong><span>${category}${date?` · ${escapeHtml(date)}`:''}</span></div><span class="lead-status ${statusClass}">${statusLabel}</span></div>${details}${compact?'':actions+quoteLink}</div>`;
 }
 async function loadPendingLeads(){
   const panel = document.getElementById('pendingLeadsPanel');
